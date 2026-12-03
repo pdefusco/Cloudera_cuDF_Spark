@@ -4,8 +4,9 @@
 
 This guide shows how to run Spark SQL and DataFrame jobs on NVIDIA GPUs on a **CDP Private Cloud
 Base** cluster, with Spark 3 (CDS 3.5.4) on YARN and no Data Services. It uses the open-source [NVIDIA
-RAPIDS Accelerator for Apache Spark](https://nvidia.github.io/spark-rapids/), unmodified, straight
-from Maven Central.
+cuDF plugin for Apache Spark](https://nvidia.github.io/cudf-spark/) (formerly the RAPIDS Accelerator
+for Apache Spark; its jar and settings still use the RAPIDS name), unmodified, straight from Maven
+Central.
 
 The only cluster change is turning on GPU scheduling in YARN. Nothing else is installed. Each job
 that wants the GPU brings the RAPIDS jar with `--jars` and adds a few settings. Every other job runs
@@ -30,7 +31,7 @@ jobs a Spark config without Iceberg. Parquet files and Hive tables run on the GP
 | Cloudera Runtime | 7.1.9 SP1 + PATCH-1069 (`7.1.9-1.cdh7.1.9.p1069.74330271`) |
 | Spark 3 parcel | `SPARK3-3.5.4.3.5.7191000.0-30-1.p0.68499982` |
 | Spark | `spark.version` = `3.5.4.3.5.7191000.0-30`, Scala 2.12.18, OpenJDK 17.0.21 |
-| NVIDIA RAPIDS Accelerator | `rapids-4-spark_2.12-26.10.0-cuda12.jar`, unmodified, `spark354` shim. 26.02.0 was also tried and only partly works (§11) |
+| NVIDIA cuDF plugin for Apache Spark | `rapids-4-spark_2.12-26.10.0-cuda12.jar`, unmodified, `spark354` shim. 26.02.0 was also tried and only partly works (§11) |
 | GPU hosts | 3 × AWS `g5.4xlarge` (16 vCPU, 64 GiB), 1 × NVIDIA A10G (24 GB) each, driver 620.70.06, RHEL 9.6, x86-64 |
 | YARN | Kerberized; each NodeManager has 48 GB, 14 vcores and `yarn.io/gpu` = 1 |
 

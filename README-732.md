@@ -1,11 +1,12 @@
-# CDE cuDF for Spark on Runtime 7.3.2 / CDE 1.26
+# cuDF for Apache Spark on CDE: Runtime 7.3.2 / CDE 1.26
 
 ← [Overview and other versions](README.md) · Runtime 7.1.9: [`README-719.md`](README-719.md)
 
-This is the write-up of getting Spark RAPIDS (cuDF) GPU acceleration working on CDE 1.26, on a
-Cloudera Private Cloud running Runtime 7.3.2.
+This is the write-up of getting the [NVIDIA cuDF plugin for Apache
+Spark](https://nvidia.github.io/cudf-spark/) (formerly the RAPIDS Accelerator for Apache Spark)
+working on CDE 1.26, on a Cloudera Private Cloud running Runtime 7.3.2.
 
-**Outcome: it works.** A Spark RAPIDS query runs end to end on an NVIDIA A10G on CDE 1.26. The proof
+**Outcome: it works.** A RAPIDS query runs end to end on an NVIDIA A10G on CDE 1.26. The proof
 is the query's final plan (`isFinalPlan=true`): it contains 8 `Gpu*` operators, and no CPU operator
 below `GpuColumnarToRow`.
 

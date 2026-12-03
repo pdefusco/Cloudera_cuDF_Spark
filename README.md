@@ -1,7 +1,9 @@
-# CDE cuDF for Spark
+# cuDF for Apache Spark on Cloudera
 
-GPU-accelerated Spark on Cloudera Private Cloud, using the open-source [NVIDIA RAPIDS Accelerator for
-Apache Spark](https://nvidia.github.io/spark-rapids/) (cuDF). This repo records what it took to get
+GPU-accelerated Spark on Cloudera, using the open-source [NVIDIA cuDF plugin for Apache
+Spark](https://nvidia.github.io/cudf-spark/), formerly the RAPIDS Accelerator for Apache Spark. The
+plugin's jar (`rapids-4-spark`), settings (`spark.rapids.*`) and log messages still use the RAPIDS
+name, so this repo uses "RAPIDS" as a short name for the plugin. This repo records what it took to get
 RAPIDS running on four Cloudera setups, and how to repeat it:
 
 - **Cloudera Data Engineering (CDE) on Private Cloud Data Services**, on two Runtime versions. Here
@@ -260,7 +262,7 @@ docs/custom-gpu-runtime.md  the 7.3.2 end-to-end runbook: versions, Docker + CDE
 docs/gpu-image-availability.md        problem 2 in full: the probe, its reasoning, the chart hatch
 docs/oss-rapids-vs-cloudera-spark.md  the build-range evidence for problem 3 (the 7.3.2 linkage break)
 docs/linkage-scan.md        how much else is broken on 7.3.2: the CDE 1.26 hand scan, and base/linkage_scan.sh on Base
-docs/rapids-spark-conf.md   Spark RAPIDS configuration and the version-lock matrix
+docs/rapids-spark-conf.md   cuDF plugin (RAPIDS) configuration and the version-lock matrix
 docs/cde-pvc-prerequisites.md         DE role, keytab onboarding, proxy 421: all block every job
 docs/slides.md              two leadership slides: highlights, and the proposed productized patch
 ```

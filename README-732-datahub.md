@@ -9,8 +9,9 @@
 > it has been run.
 
 This guide is the Data Hub version of the [Base 7.3.2 guide](README-732-base.md): Spark 3 on YARN,
-with GPU executors on a Data Hub compute group, using the open-source [NVIDIA RAPIDS Accelerator
-for Apache Spark](https://nvidia.github.io/spark-rapids/). On Base, the hosts and Cloudera Manager
+with GPU executors on a Data Hub compute group, using the open-source [NVIDIA cuDF plugin for
+Apache Spark](https://nvidia.github.io/cudf-spark/) (formerly the RAPIDS Accelerator for Apache
+Spark; its jar and settings still use the RAPIDS name). On Base, the hosts and Cloudera Manager
 are yours. On Data Hub they are provisioned for you, which changes three things:
 
 - **Only the p4d family is accepted for GPUs.** Data Hub validates `p4d.24xlarge` and
@@ -38,7 +39,7 @@ The scripts are in [`datahub/`](datahub/). Run them from a workstation with the 
 | Spark 3 | `3.5.8.7.3.2.20000-258`, Scala 2.12.19, OpenJDK 17.0.21. Spark 3.5.8, where every other setup in this repo has 3.5.4 |
 | `MapPartitionsRDD` constructor | 8 arguments, as on Base 7.3.2 and CDE 7.3.2, so the published RAPIDS jar won't link without the patch |
 | Iceberg in the Spark 3 config | 1.10.1 (`iceberg-spark-runtime-3.5_2.12-1.10.1`) |
-| NVIDIA RAPIDS Accelerator | 26.10.0 planned. Its release notes list Spark 3.5.8 (shim `spark358`) and Iceberg 1.6 and later as supported |
+| NVIDIA cuDF plugin for Apache Spark | 26.10.0 planned. Its release notes list Spark 3.5.8 (shim `spark358`) and Iceberg 1.6 and later as supported |
 | NVIDIA driver | 615.71.10 (`.run` installer, open kernel modules) and Fabric Manager 615.71.10, from the recipe in §5. Not yet installed on any node |
 | Hosts | master `m5.4xlarge` × 1; CPU workers `r5d.2xlarge` × 3; GPU compute group `p4d.24xlarge` (96 vCPU, 1152 GiB, 8 × A100 40 GB) at 0 nodes |
 

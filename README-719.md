@@ -3,8 +3,9 @@
 ← [Overview and other versions](README.md)
 
 This guide shows how to set up a Cloudera Data Engineering (CDE) virtual cluster that runs Spark SQL
-and DataFrame jobs on NVIDIA GPUs, using the open-source [NVIDIA RAPIDS Accelerator for Apache
-Spark](https://nvidia.github.io/spark-rapids/). The accelerator comes in a **CDE custom runtime
+and DataFrame jobs on NVIDIA GPUs, using the open-source [NVIDIA cuDF plugin for Apache
+Spark](https://nvidia.github.io/cudf-spark/) (formerly the RAPIDS Accelerator for Apache Spark; its
+jar and settings still use the RAPIDS name). The plugin comes in a **CDE custom runtime
 image**: CDE's own Spark runtime with the RAPIDS jar added. A job uses the GPU by asking for that
 image. Jobs that don't ask for it run exactly as before.
 
@@ -21,7 +22,7 @@ image. Jobs that don't ask for it run exactly as before.
 | Cloudera Data Engineering | 1.27.0-b693 |
 | CDE Spark runtime base image | `dex-spark-runtime-3.5.4-7.1.9.1078:1.27.0-b693` |
 | Spark | 3.5.4 (`spark-core_2.12-3.5.4.127.354.7191000.0-30`), Scala 2.12.18, JDK 17 |
-| NVIDIA RAPIDS Accelerator | `rapids-4-spark_2.12-26.02.0-cuda12.jar`, unmodified, `spark354` shim |
+| NVIDIA cuDF plugin for Apache Spark | `rapids-4-spark_2.12-26.02.0-cuda12.jar`, unmodified, `spark354` shim |
 | GPU hosts | 3 × AWS `g5.8xlarge`, 1 × NVIDIA A10G (24 GB) each, RHEL 9.6, x86-64 |
 
 **Use these versions together.** Each RAPIDS release is built for specific Spark versions, and the

@@ -1,4 +1,4 @@
-# CDE cuDF for Spark on Runtime 7.1.9 / CDE 1.27
+# cuDF for Apache Spark on CDE: Runtime 7.1.9 / CDE 1.27
 
 ← [Overview](../README.md) · Customer-facing version: [`README-719.md`](../README-719.md) · Runtime 7.3.2: [`README-732.md`](../README-732.md)
 

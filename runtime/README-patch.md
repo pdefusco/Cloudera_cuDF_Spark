@@ -112,7 +112,7 @@ Install steps are in [`../README-732-base.md`](../README-732-base.md).
 
 ## Provenance of `patch/`
 
-Both files come from `github.com/NVIDIA/spark-rapids` at tag **`v26.02.0`** — the same project and
+Both files come from `github.com/NVIDIA/cudf-spark` (formerly `NVIDIA/spark-rapids`) at tag **`v26.02.0`** — the same project and
 version as the jar being patched. Apache-2.0; copyright headers preserved verbatim.
 
 | File | Relationship to upstream |

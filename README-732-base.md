@@ -4,8 +4,8 @@
 
 This guide shows how to run Spark SQL and DataFrame jobs on NVIDIA GPUs on a **CDP Private Cloud
 Base 7.3.2** cluster, with Spark 3 on YARN and no Data Services. It uses the open-source [NVIDIA
-RAPIDS Accelerator for Apache Spark](https://nvidia.github.io/spark-rapids/) 26.10.0 from Maven
-Central. Before you use the jar, you **patch** it on the gateway host with one script (§5).
+cuDF plugin for Apache Spark](https://nvidia.github.io/cudf-spark/) 26.10.0 from Maven Central
+(formerly the RAPIDS Accelerator for Apache Spark; its jar and settings still use the RAPIDS name). Before you use the jar, you **patch** it on the gateway host with one script (§5).
 
 The only cluster change is turning on GPU scheduling in YARN. Nothing is installed in the parcel.
 Each job that wants the GPU brings the patched jar with `--jars` and adds a few settings. Every other
@@ -31,7 +31,7 @@ With the patched jar, five benchmark queries ran entirely on the GPU, 4.2× fast
 | Spark 3 | inside the CDH parcel, at `/opt/cloudera/parcels/CDH/lib/spark3`. There is no separate SPARK3 parcel on 7.3.x |
 | Spark | `spark.version` = `3.5.4.7.3.2.0-957`, Scala 2.12.19, OpenJDK 17.0.21 |
 | Iceberg in the Spark 3 config | 1.5.2 (`iceberg-spark-runtime-3.5_2.12-1.5.2.7.3.2.0-957.jar`) |
-| NVIDIA RAPIDS Accelerator | `rapids-4-spark_2.12-26.10.0-cuda12.jar`, **patched** with `base/patch_rapids_jar.sh` (§5), `spark354` shim |
+| NVIDIA cuDF plugin for Apache Spark | `rapids-4-spark_2.12-26.10.0-cuda12.jar`, **patched** with `base/patch_rapids_jar.sh` (§5), `spark354` shim |
 | GPU hosts | 3 × AWS `g5.4xlarge` (16 vCPU, 64 GiB), 1 × NVIDIA A10G (24 GB) each, driver 620.70.06, RHEL 9.6, x86-64 |
 | YARN | Kerberized; each NodeManager has 48 GB, 14 vcores and `yarn.io/gpu` = 1 |
 

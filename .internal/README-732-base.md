@@ -1,4 +1,4 @@
-# Spark RAPIDS on Cloudera Base, Runtime 7.3.2 / Spark 3 on YARN
+# cuDF for Apache Spark on Cloudera Base, Runtime 7.3.2 / Spark 3 on YARN
 
 ← [Overview](../README.md) · Customer-facing version: [`README-732-base.md`](../README-732-base.md) · Base on 7.1.9: [`README-719-base.md`](README-719-base.md) · CDE on 7.3.2: [`../README-732.md`](../README-732.md)
 
