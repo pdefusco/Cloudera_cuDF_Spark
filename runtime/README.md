@@ -14,10 +14,12 @@ Spark version alone does not tell you which one you have.
 |---|---|---|---|---|
 | `Dockerfile` | `dex-spark-runtime-3.5.4-7.3.2.0:1.26.0-b557` | `3.5.4.1.26.732.0-45` (8-arg ctor) | patched, 2 classes recompiled | `26.02.0-p2` (replaces `-p1`) |
 | `Dockerfile.719` | `dex-spark-runtime-3.5.4-7.1.9.1078:1.27.0-b693` | `3.5.4.127.354.7191000.0-30` (7-arg ctor) | OSS, unmodified | `26.02.0-7.1.9` |
+| `Dockerfile.719` + `--build-arg BASE=…` | `dex-spark-runtime-3.5.4-7.3.1.709:1.27.0-b693` | `3.5.4.1.27.731.0-5` (7-arg ctor) | OSS, unmodified | `26.02.0-7.3.1` |
 
 Each one asserts its own constructor shape at build time and fails on the wrong base. So picking the
 wrong one breaks the build rather than the first GPU job. Details: [`README-patch.md`](README-patch.md)
-for 7.3.2, [`../.internal/README-719.md`](../.internal/README-719.md) for 7.1.9.
+for 7.3.2, [`../.internal/README-719.md`](../.internal/README-719.md) for 7.1.9,
+[`../.internal/README-731.md`](../.internal/README-731.md) for 7.3.1.
 
 ## Why there is no CUDA base image here
 
@@ -53,6 +55,16 @@ Runtime 7.1.9 / CDE 1.27:
 ```bash
 docker build --platform linux/amd64 -t pauldefusco/cde-rapids-runtime-3.5.4:26.02.0-7.1.9 -f Dockerfile.719 .
 docker push pauldefusco/cde-rapids-runtime-3.5.4:26.02.0-7.1.9
+```
+
+Runtime 7.3.1 / CDE 1.27. Same Dockerfile, different base; the default `BASE` is the 7.1.9 image, so
+the override is required:
+
+```bash
+docker build --platform linux/amd64 -f Dockerfile.719 \
+  --build-arg BASE=docker-private.infra.cloudera.com/cloudera/dex/dex-spark-runtime-3.5.4-7.3.1.709:1.27.0-b693 \
+  -t pauldefusco/cde-rapids-runtime-3.5.4:26.02.0-7.3.1 .
+docker push pauldefusco/cde-rapids-runtime-3.5.4:26.02.0-7.3.1
 ```
 
 The base is overridable (`--build-arg BASE=...`) if the VC's `dex.yaml` names a different build. Read

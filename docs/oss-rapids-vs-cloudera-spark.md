@@ -38,7 +38,9 @@ problem. Cloudera's own older Spark links against OSS RAPIDS fine:
 | Spark build | Runtime / CDP | `MapPartitionsRDD` ctor |
 |---|---|---|
 | Cloudera `3.5.1.1.23.7218.0-28` | 7.2.18 / 1.23 | 7 args — **links** |
-| Cloudera `3.5.4.1.25.731.0-41` | 7.3.1 / 1.25 — **what CAI runs** | not yet measured; see below |
+| Cloudera `3.5.4.1.25.731.0-41` | 7.3.1 / 1.25 — **what CAI runs** | not yet measured; see below (the 1.27 build of 7.3.1, next row, has 7 args) |
+| Cloudera `3.5.4.1.27.731.0-5` | 7.3.1 / CDE 1.27 (runtime `7.3.1.709`) | 7 args — **links** (measured, smoke test passed; [`.internal/README-731.md`](../.internal/README-731.md)) |
+| Cloudera `3.5.4.7.3.1.1100-24` | 7.3.1 SP3 Base, Spark 3 bundled in the CDH parcel | 7 args — **links** (measured; linkage scan clean, [`linkage-scan.md`](linkage-scan.md#runtime-731-base-spark-3-on-yarn)) |
 | Cloudera `3.5.4.1.26.732.0-45` | 7.3.2 / 1.26 — **this cluster** | 8 args — **fails** |
 | Cloudera `3.5.4.7.3.2.0-957` | 7.3.2 Base, Spark 3 bundled in the CDH parcel | 8 args — **fails** (measured; fixed by `base/patch_rapids_jar.sh`, [`.internal/README-732-base.md`](../.internal/README-732-base.md)) |
 | Cloudera `3.5.4.127.354.7191000.0-30` | 7.1.9 SP2 CHF4 / 1.27 | 7 args — **links** (measured, smoke test passed; [`.internal/README-719.md`](../.internal/README-719.md)) |

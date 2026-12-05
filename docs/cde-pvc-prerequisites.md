@@ -120,9 +120,28 @@ kinit -kt /tmp/<user>.keytab <user>@<REALM> && klist    # prove it before upload
 
 Delete the keytab from the IPA host once it is uploaded. It is a password equivalent.
 
-**Not available from the CLI.** CDE CLI 1.24.0 has no kerberos/keytab command (`airflow backup
+**Not available from the CDE CLI.** CDE CLI 1.24.0 has no kerberos/keytab command (`airflow backup
 credential job profile repository resource run session spark`), and the `cdp` CLI's sync commands are
-501 here. UI or REST only.
+501 here. Use the UI, or call the REST API directly.
+
+**From a shell, with the REST API.** Used on CDE 1.27 (7.3.1 cluster), where the upload returned
+`201`. The API sits on the CDE service host, `service.cde-<clusterId>.<ecs apps domain>`, behind Knox.
+Get a Knox token with the user's credentials, then post the keytab as multipart form data. Feed the
+password through `curl -K -` so it never appears in the process list or shell history:
+
+```bash
+SVC=https://service.cde-<clusterId>.<ecs apps domain>
+CA=<the deployment's CA bundle>
+
+TOK=$(printf 'user = "%s:%s"\n' <user> "$PASS" | curl -sS --cacert "$CA" -K - \
+  "$SVC/gateway/authtkn/knoxtoken/api/v1/token" | jq -r .access_token)
+
+curl -sS --cacert "$CA" -H "Authorization: Bearer $TOK" "$SVC/user-auth/api/v1/kerberos"   # 404 before
+curl -sS --cacert "$CA" -H "Authorization: Bearer $TOK" -o /dev/null -w '%{http_code}\n' \
+  -F principal=<user>@<REALM> -F file=@/tmp/<user>.keytab "$SVC/user-auth/api/v1/kerberos"   # 201
+curl -sS --cacert "$CA" -H "Authorization: Bearer $TOK" "$SVC/user-auth/api/v1/kerberos"   # metadata after
+rm -f /tmp/<user>.keytab
+```
 
 ## 3. Deployment-specific: `421 Misdirected Request` on the VC endpoint
 
@@ -154,7 +173,7 @@ missing. The distinguishing signal:
 | Message | Layer | Fix |
 |---|---|---|
 | `authorization policy denies` | IAM resource role | `assign-user-resource-role` |
-| `keytab is not present for user X` | CDE keytab self-onboarding | Kerberos Authentication panel (1.26) / VC **Actions** → Upload User Keytab (1.27) |
+| `keytab is not present for user X` | CDE keytab self-onboarding | Kerberos Authentication panel (1.26) / VC **Actions** → Upload User Keytab (1.27) / REST `POST /user-auth/api/v1/kerberos` (any) |
 | HTTP `421 Misdirected Request` | reverse proxy SNI | `tls_server_name {http.request.host}` |
 
 Read `dex-authz` for the first and `dex-base-keytab-management` for the second; each names its own

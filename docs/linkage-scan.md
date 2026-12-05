@@ -173,6 +173,26 @@ The 13 unverified are standard JDK methods reached through Spark types (`Throwab
 caller (row 4 for the reason given above). Nothing reachable by default is left, which
 matches the benchmark and Iceberg runs in `README-732-base.md`.
 
+## Runtime 7.3.1 Base, Spark 3 on YARN
+
+Same script, on ds1204's gateway, against the 7.3.1 SP3 CDH parcel's `lib/spark3/jars` (Spark
+`3.5.4.7.3.1.1100-24`) plus the client `classpath.txt`, with the **stock** 26.10.0 jar:
+
+| | Total | Delta/Iceberg/Databricks only | Unreachable only | To triage |
+|---|---:|---:|---:|---:|
+| Missing members | 247 | 98 | 145 | **4** |
+| Missing classes | 243 | 233 | 10 | **0** |
+| Unverified (inherited from a JDK class) | 14 | – | 1 | 13 |
+
+In scope: 6,459 of 22,400 classes, 5,867 reachable. External Spark member references: 4,834 unique,
+3,699 resolve.
+
+The four to triage are the same four as on 7.3.2 after the patch (the two `FileScan` accessors and
+the two push-based-shuffle members, table above). There is **no `MapPartitionsRDD` miss**: 7.3.1's
+Spark keeps the 7-argument constructor, so the stock jar needs no `base/patch_rapids_jar.sh`. This
+is a linkage result only; that cluster had no GPU NodeManagers, so no GPU query ran on Base 7.3.1.
+Details: [`.internal/README-731.md` §6](../.internal/README-731.md#6-base-731-linkage-only).
+
 ## Limits — what this scan does not tell you
 
 Stated plainly, because 99.6% invites over-reading:

@@ -4,11 +4,15 @@
 # Unlike the 7.3.2 build (Dockerfile), there is no patcher stage. The 7.1.9 Spark in this base,
 # spark-core_2.12-3.5.4.127.354.7191000.0-30, keeps the upstream 7-arg MapPartitionsRDD constructor
 # (RDD, Function3, ZZZ, ClassTag, ClassTag). The 6th `isDeterministic: Option[Boolean]` parameter that
-# broke OSS RAPIDS is specific to 7.3.2's 3.5.4.1.26.732.0-45, so the OSS jar links as published.
+# broke OSS RAPIDS is in 7.3.2's 3.5.4.1.26.732.0-45, not here, so the OSS jar links as published.
 # Applying the patch here would be harmful: recompiled against this spark-core it emits the 7-arg call
 # again, and Dockerfile's own assertion fails the build.
 #
 # Same rules as Dockerfile otherwise: stay on the CDE runtime base, build --platform linux/amd64.
+#
+# Also the Runtime 7.3.1 / CDE 1.27 build: that base's spark-core_2.12-3.5.4.1.27.731.0-5 has the same
+# 7-arg ctor. The default BASE below is the 7.1.9 image, so pass the 7.3.1 one explicitly:
+#   --build-arg BASE=docker-private.infra.cloudera.com/cloudera/dex/dex-spark-runtime-3.5.4-7.3.1.709:1.27.0-b693
 
 ARG BASE=docker-private.infra.cloudera.com/cloudera/dex/dex-spark-runtime-3.5.4-7.1.9.1078:1.27.0-b693
 FROM ${BASE}
