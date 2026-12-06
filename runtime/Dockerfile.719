@@ -11,8 +11,9 @@
 # Same rules as Dockerfile otherwise: stay on the CDE runtime base, build --platform linux/amd64.
 #
 # Also the Runtime 7.3.1 / CDE 1.27 build: that base's spark-core_2.12-3.5.4.1.27.731.0-5 has the same
-# 7-arg ctor. The default BASE below is the 7.1.9 image, so pass the 7.3.1 one explicitly:
+# 7-arg ctor. The default BASE below is the 7.1.9 image, so pass the 7.3.1 one explicitly, and 26.10.0:
 #   --build-arg BASE=docker-private.infra.cloudera.com/cloudera/dex/dex-spark-runtime-3.5.4-7.3.1.709:1.27.0-b693
+#   --build-arg RAPIDS_VERSION=26.10.0
 
 ARG BASE=docker-private.infra.cloudera.com/cloudera/dex/dex-spark-runtime-3.5.4-7.1.9.1078:1.27.0-b693
 FROM ${BASE}
@@ -29,14 +30,19 @@ RUN set -eu; \
     echo "upstream MapPartitionsRDD ctor OK"
 
 # /opt/spark/jars, NOT /opt/spark/optional-lib, for the same reason as Dockerfile: RapidsShuffleManager
-# must resolve while the executor is still starting up. Same filename, so
-# scripts/submit_rapids_smoke_test.sh works against either image.
-COPY rapids-4-spark_2.12-26.02.0-cuda12.jar /opt/spark/jars/rapids-4-spark_2.12-26.02.0-cuda12.jar
+# must resolve while the executor is still starting up. The filename keeps the version, so the
+# submit script must name the same one: RAPIDS_VERSION=26.10.0 in both places, or neither.
+#
+# 26.10.0 rather than the 26.02.0 default when the session loads Iceberg < 1.6 (CDE 1.27 VCs with
+# icebergEnabled load 1.5.2 into every job): 26.02.0 then fails every DataSource V2 write, even the
+# noop sink, with IllegalAccessError on GpuSparkWrite / GpuSparkScan.
+ARG RAPIDS_VERSION=26.02.0
+COPY rapids-4-spark_2.12-${RAPIDS_VERSION}-cuda12.jar /opt/spark/jars/rapids-4-spark_2.12-${RAPIDS_VERSION}-cuda12.jar
 COPY getGpusResources.sh /opt/cde/gpu/getGpusResources.sh
 
 RUN chmod 0755 /opt/cde/gpu/getGpusResources.sh \
  && chown -R 1345:0 /opt/cde/gpu \
- && chown 1345:0 /opt/spark/jars/rapids-4-spark_2.12-26.02.0-cuda12.jar
+ && chown 1345:0 /opt/spark/jars/rapids-4-spark_2.12-${RAPIDS_VERSION}-cuda12.jar
 
 # Back to the CDE uid. CDE rejects a runtime image that would run as root.
 USER 1345

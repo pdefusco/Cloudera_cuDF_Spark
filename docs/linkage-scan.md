@@ -191,7 +191,7 @@ The four to triage are the same four as on 7.3.2 after the patch (the two `FileS
 the two push-based-shuffle members, table above). There is **no `MapPartitionsRDD` miss**: 7.3.1's
 Spark keeps the 7-argument constructor, so the stock jar needs no `base/patch_rapids_jar.sh`. This
 is a linkage result only; that cluster had no GPU NodeManagers, so no GPU query ran on Base 7.3.1.
-Details: [`.internal/README-731.md` §6](../.internal/README-731.md#6-base-731-linkage-only).
+Details: [`.internal/README-731.md` §7](../.internal/README-731.md#7-base-731-linkage-only).
 
 ## Limits — what this scan does not tell you
 

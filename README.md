@@ -31,17 +31,18 @@ Internal technical prototype, not a supported configuration.
 | Cloudera Runtime | 7.3.2.0 | 7.1.9 SP2 CHF4 (`7.1.9.20400`) | 7.3.1 SP3 (`7.3.1.1100`). CDE's 7.3.1 runtime image is built from `7.3.1.709` | 7.1.9 SP1 + PATCH-1069 (`7.1.9-1.cdh7.1.9.p1069.74330271`) | 7.3.2 (`7.3.2-1.cdh7.3.2.p0.77083870`) |
 | Where Spark runs | CDE 1.26.0-b557 | CDE 1.27.0-b693 | CDE 1.27.0-b693 | YARN, from the SPARK3 parcel (CDS 3.5.4); no CDE | YARN, from the CDH parcel (Spark 3 is part of it on 7.3.x); no CDE |
 | Cloudera Spark build | `3.5.4.1.26.732.0-45` | `3.5.4.127.354.7191000.0-30` | `3.5.4.1.27.731.0-5` | `3.5.4.3.5.7191000.0-30` | `3.5.4.7.3.2.0-957` |
-| RAPIDS jar | 26.02.0, **patched**: 2 classes recompiled against Cloudera's Spark | 26.02.0, unmodified | 26.02.0, unmodified | 26.10.0, unmodified. 26.02.0 fails DataSource V2 writes here | 26.10.0, **patched** on the gateway by `base/patch_rapids_jar.sh`: 2 classes recompiled against Cloudera's Spark, from the 26.10.0 source |
+| RAPIDS jar | 26.02.0, **patched**: 2 classes recompiled against Cloudera's Spark | 26.02.0, unmodified | 26.10.0, unmodified. 26.02.0 fails DataSource V2 writes here | 26.10.0, unmodified. 26.02.0 fails DataSource V2 writes here | 26.10.0, **patched** on the gateway by `base/patch_rapids_jar.sh`: 2 classes recompiled against Cloudera's Spark, from the 26.10.0 source |
 | Does the stock jar link? | No. Cloudera's Spark adds a parameter (`isDeterministic`) to the `MapPartitionsRDD` constructor, which then takes 8 arguments in bytecode instead of 7 | Yes. Upstream 7-argument constructor | Yes. 7-argument constructor, checked with `javap`. The base cluster's Spark 3 (`3.5.4.7.3.1.1100-24`) has it too | Yes. 7-argument constructor, checked with `javap` | No. 8-argument constructor, as on CDE 7.3.2 |
-| How the jar gets to the job | Custom runtime image `pauldefusco/cde-rapids-runtime-3.5.4:26.02.0-p2`, from `runtime/Dockerfile`. The tested runs used the older `-p1`, which breaks the ColumnarRdd path (see `runtime/README-patch.md`) | Custom runtime image `pauldefusco/cde-rapids-runtime-3.5.4:26.02.0-7.1.9`, from `runtime/Dockerfile.719` | Custom runtime image `pauldefusco/cde-rapids-runtime-3.5.4:26.02.0-7.3.1`, from `runtime/Dockerfile.719` with `--build-arg BASE` | `--jars` on each job; no image | `--jars` on each job; no image |
-| Iceberg | No Iceberg jars in the CDE 1.26 image | Not checked | Iceberg 1.5.2 in the image's `optional-lib`; not tested | Works, on the CPU, with `suppressPlanningFailure=true`; otherwise the session must not load Iceberg | Iceberg 1.5.2. Works, on the CPU, with `suppressPlanningFailure=true`; otherwise the session must not load Iceberg |
-| What was verified | Smoke test (CDE job run 6): 8 `Gpu*` operators in the final plan | Smoke test (CDE job run 2): 8 `Gpu*` operators in the final plan | Smoke test (CDE job run 1): 8 `Gpu*` operators in the final plan | 5-query benchmark: every query fully on the GPU, 4.5× faster than the CPU | 5-query benchmark: every query fully on the GPU, 4.2× faster than the CPU |
+| How the jar gets to the job | Custom runtime image `pauldefusco/cde-rapids-runtime-3.5.4:26.02.0-p2`, from `runtime/Dockerfile`. The tested runs used the older `-p1`, which breaks the ColumnarRdd path (see `runtime/README-patch.md`) | Custom runtime image `pauldefusco/cde-rapids-runtime-3.5.4:26.02.0-7.1.9`, from `runtime/Dockerfile.719` | Custom runtime image `pauldefusco/cde-rapids-runtime-3.5.4:26.10.0-7.3.1`, from `runtime/Dockerfile.719` with `--build-arg BASE` and `--build-arg RAPIDS_VERSION=26.10.0` | `--jars` on each job; no image | `--jars` on each job; no image |
+| Iceberg | No Iceberg jars in the CDE 1.26 image | Not checked | Iceberg 1.5.2, loaded into every job by the virtual cluster. Works, on the CPU, with `suppressPlanningFailure=true` | Works, on the CPU, with `suppressPlanningFailure=true`; otherwise the session must not load Iceberg | Iceberg 1.5.2. Works, on the CPU, with `suppressPlanningFailure=true`; otherwise the session must not load Iceberg |
+| What was verified | Smoke test (CDE job run 6): 8 `Gpu*` operators in the final plan | Smoke test (CDE job run 2): 8 `Gpu*` operators in the final plan | Smoke test (CDE job runs 1 and 8): 8 `Gpu*` operators in the final plan. Iceberg and Hive table check (run 6): every step correct, Hive fully on the GPU | 5-query benchmark: every query fully on the GPU, 4.5× faster than the CPU | 5-query benchmark: every query fully on the GPU, 4.2× faster than the CPU |
 | GPU workers | 3 × `g5.8xlarge` (32 vCPU, 128 GiB), 1× NVIDIA A10G 24 GB each, RHEL 9.6 | 3 × `g5.8xlarge` (32 vCPU, 128 GiB), 1× NVIDIA A10G 24 GB each, RHEL 9.6 | 3 × `g5.8xlarge` (32 vCPU, 128 GiB), 1× NVIDIA A10G 24 GB each, RHEL 9.5 | 3 × `g5.4xlarge` (16 vCPU, 64 GiB), 1× NVIDIA A10G 24 GB each, RHEL 9.6 | 3 × `g5.4xlarge` (16 vCPU, 64 GiB), 1× NVIDIA A10G 24 GB each, RHEL 9.6 |
 | NVIDIA driver | 615.71.09 (CUDA 13.4) | not recorded | 620.70.10 | 620.70.06 | 620.70.06 |
 
 **In short:** none of the five needs a patch to Cloudera's Spark. On CDE you build a custom runtime
 image. That is a small job: CDE's CPU image plus one jar and a short script. On Base there is no image,
-and the work is in the job settings, mostly around how the session handles Iceberg. On Runtime 7.3.2,
+and the work is in the job settings, mostly around how the session handles Iceberg; CDE 7.3.1 needs
+the same Iceberg setting, because its virtual clusters load Iceberg into every job. On Runtime 7.3.2,
 on CDE and on Base alike, two RAPIDS classes must also be recompiled against Cloudera's Spark; on 7.1.9
 and 7.3.1 the published jar works as it is. On Base that is one script, run once on the gateway host.
 
@@ -50,7 +51,7 @@ CDH parcel's Spark 3 (`3.5.4.7.3.1.1100-24`) has the 7-argument constructor, and
 26.10.0 jar against it finds nothing broken on a default code path. So Base 7.3.1 should need the
 7.1.9 setup ([`README-719-base.md`](README-719-base.md)) and no `base/patch_rapids_jar.sh`. That
 cluster had no GPU NodeManagers, so no GPU query has run on it. Details:
-[`.internal/README-731.md` §6](.internal/README-731.md#6-base-731-linkage-only).
+[`.internal/README-731.md` §7](.internal/README-731.md#7-base-731-linkage-only).
 
 ## Work in progress: Data Hub 7.3.2 (CDP Public Cloud)
 
@@ -134,7 +135,7 @@ Four problems came up. Which ones you hit depends on where Spark runs:
 | 1. RAPIDS doesn't recognise Cloudera's Spark version | override set on every run | override set on every run | override set on every run | yes, seen without the override | yes, seen without the override |
 | 2. No CDE GPU runtime image to use | yes | not checked (custom runtime used anyway) | yes | does not apply | does not apply |
 | 3. The RAPIDS jar doesn't link against Cloudera's Spark | yes | no | no | no | yes |
-| 4. An Iceberg older than 1.6 in the default Spark config | no (no Iceberg in the image) | not checked | not checked (1.5.2 in `optional-lib`) | yes (1.3) | yes (1.5.2) |
+| 4. An Iceberg older than 1.6 in the default Spark config | no (no Iceberg in the image) | not checked | yes (1.5.2) | yes (1.3) | yes (1.5.2) |
 
 **1. RAPIDS doesn't recognise Cloudera's Spark version.** RAPIDS reads the Spark version string to
 choose which of its builds to use, and Cloudera's strings (such as `3.5.4.3.5.7191000.0-30`) aren't
@@ -175,8 +176,9 @@ image, a cluster host or a parcel URL, and says whether the stock jar links. On 
 also checks the constructor while it builds, so the wrong choice fails the build instead of your first
 GPU job. See [`runtime/README.md`](runtime/README.md).
 
-**4. On Base, the default Spark config loads an Iceberg that RAPIDS can't handle.** Spark 3 on Base
-turns Iceberg on in every session: 1.3 with CDS 3.5.4 on 7.1.9, 1.5.2 on 7.3.2. RAPIDS 26.10 supports
+**4. On Base and on CDE 7.3.1, the default Spark config loads an Iceberg that RAPIDS can't handle.**
+Spark 3 on Base turns Iceberg on in every session: 1.3 with CDS 3.5.4 on 7.1.9, 1.5.2 on 7.3.2. A CDE
+1.27 virtual cluster does the same, with 1.5.2, on its 7.3.1 runtime. RAPIDS 26.10 supports
 only Iceberg 1.6 and later. When it sees the older Iceberg, it fails
 any query that reads or writes through Spark's DataSource V2 API, even if no Iceberg table is
 involved. That API covers Iceberg tables, `writeTo(...)` and the `noop` sink. Parquet files and Hive
@@ -187,8 +189,9 @@ this:
 - Give RAPIDS jobs a copy of the Spark config with Iceberg removed.
 
 RAPIDS 26.02.0 is worse here: it fails every DataSource V2 write with `IllegalAccessError`, with or
-without that setting, so use 26.10.0 on Base. Details:
-[`README-719-base.md` §5](README-719-base.md#5-choose-how-rapids-sessions-handle-iceberg).
+without that setting, so use 26.10.0 on Base and on CDE 7.3.1. Details:
+[`README-719-base.md` §5](README-719-base.md#5-choose-how-rapids-sessions-handle-iceberg), and for CDE,
+[`README-731.md` §5.2](README-731.md#52-check-iceberg-and-hive-tables).
 
 ## How to set it up
 
@@ -212,7 +215,8 @@ All three are in [`docs/cde-pvc-prerequisites.md`](docs/cde-pvc-prerequisites.md
    the cluster can pull from, then register it with `cde resource create --type custom-runtime-image`.
 4. **Run the smoke test**, `scripts/submit_rapids_smoke_test.sh`, with `RUNTIME_RESOURCE=<resource>`.
    The verdict is in the job's `driver/stdout`. Don't go by the job status: a job that fell back to
-   the CPU also succeeds. The test checks for `Gpu*` operators in the final query plan.
+   the CPU also succeeds. The test checks for `Gpu*` operators in the final query plan. If your
+   virtual cluster loads Iceberg, also run `jobs/rapids_iceberg_check.py` (problem 4).
 
 ### On Base (Spark 3 on YARN)
 
@@ -247,7 +251,7 @@ README-732.md               Runtime 7.3.2 / CDE 1.26: the missing GPU image, the
 README-719.md               Runtime 7.1.9 / CDE 1.27 install guide: tested versions, steps, troubleshooting
 .internal/README-719.md     Runtime 7.1.9 engineering notes: why no patch is needed, comparison with 7.3.2
 README-731.md               Runtime 7.3.1 / CDE 1.27 install guide: the 7.1.9 steps on the 7.3.1 base image
-.internal/README-731.md     Runtime 7.3.1 engineering notes: CDE and Base ctor check, Base linkage scan, comparison
+.internal/README-731.md     Runtime 7.3.1 engineering notes: CDE and Base ctor check, Iceberg on CDE, Base linkage scan
 README-719-base.md          Base 7.1.9 SP1, Spark 3 on YARN (no CDE) guide: YARN GPU setup, settings, benchmark
 .internal/README-719-base.md  Base engineering notes: the requirements, Iceberg and DataSource V2, 26.02.0, CDE comparison
 README-732-base.md          Base 7.3.2, Spark 3 on YARN guide: the 7.1.9 setup plus patching the jar on the gateway
@@ -263,6 +267,7 @@ runtime/README.md           which Dockerfile, fetching the jar, building
 runtime/README-patch.md     why the 7.3.2 patch is legitimate, its provenance, and its limits
 runtime/patch/*.scala       the two unmodified upstream NVIDIA sources that get recompiled
 jobs/rapids_smoke_test.py   proves plugin load, GPU visibility, and Gpu* operators in the final plan
+jobs/rapids_iceberg_check.py  CDE version of base/iceberg_check.sh: Iceberg and Hive tables, checksums, Gpu* per step
 scripts/submit_rapids_smoke_test.sh   the submit, with every non-obvious flag explained inline
 scripts/create_vc_gpu.py    the verified createVc, incl. the commented gpuImage.override block
 scripts/verify_gpu_vc.sh    confirm gpuAccelerationEnabled, queue quota, node GPU capacity

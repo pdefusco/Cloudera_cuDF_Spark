@@ -7,8 +7,9 @@
 #          --image pauldefusco/cde-rapids-runtime-3.5.4:26.02.0 --image-engine spark3
 #      On Runtime 7.1.9 / CDE 1.27 use the unpatched image instead (README-719.md):
 #        --name cde-rapids-runtime-719 --image pauldefusco/cde-rapids-runtime-3.5.4:26.02.0-7.1.9
-#      On Runtime 7.3.1 / CDE 1.27, also unpatched (README-731.md):
-#        --name cde-rapids-runtime-731 --image pauldefusco/cde-rapids-runtime-3.5.4:26.02.0-7.3.1
+#      On Runtime 7.3.1 / CDE 1.27, also unpatched, on RAPIDS 26.10.0 (README-731.md), and submit with
+#      RAPIDS_VERSION=26.10.0 plus --conf spark.rapids.sql.suppressPlanningFailure=true:
+#        --name cde-rapids-runtime-731 --image pauldefusco/cde-rapids-runtime-3.5.4:26.10.0-7.3.1
 #   2. The CDE user holds a **DE resource role**. Authentication succeeding is not enough: with no DE
 #      role every call returns `authorization policy denies` and dex-authz logs
 #      "user: <name> does not have any DE roles". Fix is an IAM grant, not a VC ACL change:
@@ -29,7 +30,9 @@ RUNTIME_RESOURCE="${RUNTIME_RESOURCE:-cde-rapids-runtime}"
 JOB_FILE="${JOB_FILE:-jobs/rapids_smoke_test.py}"
 
 # In-image paths. These are fixed by runtime/Dockerfile — change them in both places or not at all.
-RAPIDS_JAR=/opt/spark/jars/rapids-4-spark_2.12-26.02.0-cuda12.jar
+# RAPIDS_VERSION must match the image's (Dockerfile.719 --build-arg RAPIDS_VERSION).
+RAPIDS_VERSION="${RAPIDS_VERSION:-26.02.0}"
+RAPIDS_JAR=/opt/spark/jars/rapids-4-spark_2.12-${RAPIDS_VERSION}-cuda12.jar
 DISCOVERY=/opt/cde/gpu/getGpusResources.sh
 
 # Sizing goes through CDE's OWN flags, not --conf. CDE sets spark.driver.memory / spark.executor.memory
